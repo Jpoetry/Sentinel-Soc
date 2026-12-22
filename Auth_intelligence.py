@@ -1,11 +1,26 @@
 # SENTINEL SOC
 # Developer Justin Gordon
-# Version 0.2.0
+# Version 0.3.0
 # Module: Authentication Intelligence
 
 from datetime import datetime
+from Risk_intelligence import (
+    calculate_risk,
+    classify_risk,
+    recommend_action
+)
 
-print("=" * 45)
+# Stored triggered detection rules by account
+
+detected_threats = {}
+
+def record_detection(username, rule_id):
+    if username not in detected_threats:
+        detected_threats[username] = []
+
+    detected_threats[username].append(rule_id)
+
+
 print(" SENTINEL SOC | Authentication Intelligence")
 print("=" * 45) 
 
@@ -120,6 +135,7 @@ for username, count in failed_by_user.items():
     if count >= threshold:
         print("[HIGH] Possible brute-force activity")
         print("Rule triggered: SEN-001")
+        record_detection(username, "SEN-001")   
     else:
         print("[LOW] Continue monitoring")
 
@@ -153,6 +169,7 @@ for event in login_logs:
             print(f"Time: {event['time']}")
             print(f"Previous failures: {previous_failures}")
             print("Rule triggered: SEN-003")
+            record_detection(username, "SEN-003")
             print("ACTION: Investigate account access")
 
         failure_history[username] = 0
@@ -194,6 +211,7 @@ for event in login_logs:
                 print(f"To: {location}")
                 print(f"Elapsed: {elapsed_minutes:.0f} minutes")
                 print("Rule triggered: SEN-002")
+                record_detection(username, "SEN-002")
                 print("ACTION: Verify user identity")
 
         last_success[username] = {
@@ -201,6 +219,32 @@ for event in login_logs:
             "time": current_time
         }
 
+ # Prioritized account risk assessment
+
+print("\n" + "=" * 45)
+print(" SENTINEL SOC | INCIDENT RISK REPORT")
+print("=" * 45)
+
+ranked_accounts = sorted(
+    detected_threats.items(),
+    key=lambda account: calculate_risk(account[1]),
+    reverse=True
+)
+
+for incident_number, (username, rules) in enumerate(
+    ranked_accounts, start=1
+):
+    score = calculate_risk(rules)
+    severity = classify_risk(score)
+    action = recommend_action(severity)
+
+    print(f"Incident ID: SEN-INC-{incident_number:04d}")
+    print(f"Account: {username}")
+    print(f"Risk score: {score}/100")
+    print(f"Threat level: {severity}")
+    print(f"Triggered rules: {', '.join(sorted(set(rules)))}")
+    print(f"Recommended action: {action}")
+    print("-" * 45)      
 
 
 
