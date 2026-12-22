@@ -53,3 +53,32 @@ def classify_risk(score):
 threat_level = classify_risk(risk_score)
 
 print(f"Threat level: {threat_level}")
+
+# Recommend analyst response
+
+def recommend_action(severity):
+    actions = {
+        "CRITICAL": "Immediate investigation and containment",
+        "HIGH": "Prioritize account investigation",
+        "MEDIUM": "Review authentication activity",
+        "LOW": "Continue monitoring"
+    }
+
+    return actions.get(severity, "Manual review required")
+
+if __name__ == "__main__":
+    print("=" * 45)
+    print(" SENTINEL SOC | Risk Intelligence")
+    print("=" * 45)
+
+    detected_rules = [
+        "SEN-001",
+        "SEN-002",
+        "SEN-003"
+    ]
+
+    risk_score = calculate_risk(detected_rules)
+    threat_level = classify_risk(risk_score)
+
+    print(f"Account risk score: {risk_score}/100")
+    print(f"Threat level: {threat_level}")
