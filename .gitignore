@@ -25,3 +25,5 @@ secrets.json
 
 # Local logs
 *.log
+# Local incident database
+incidents.json
