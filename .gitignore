@@ -27,3 +27,20 @@ secrets.json
 *.log
 # Local incident database
 incidents.json
+# Local SIEM export data
+sentinel_events.jsonl
+
+# SENTINEL AI - Secure Configuration
+.env
+.env.*
+!.env.example
+
+# Generated intelligence reports
+sentinel_briefing.json
+
+# Generated voice recordings
+*.aiff
+
+# Python cache
+__pycache__/
+*.pyc
